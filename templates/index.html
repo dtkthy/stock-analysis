@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Análise de Ações 2025</title>
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', system-ui, sans-serif; background: #f5f6fa; color: #222; }
+
+    header {
+      background: #1a1a2e;
+      color: #fff;
+      padding: 24px 32px;
+    }
+    header h1 { font-size: 1.6rem; font-weight: 700; }
+    header p { font-size: 0.9rem; color: #aaa; margin-top: 4px; }
+
+    main { max-width: 1200px; margin: 0 auto; padding: 28px 20px; }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 20px 24px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+      border-top: 4px solid var(--color);
+    }
+
+    .card-header { display: flex; justify-content: space-between; align-items: center; }
+    .card-header h2 { font-size: 1.1rem; font-weight: 700; }
+    .card-header .ticker { font-size: 0.8rem; color: #888; background: #f0f0f0; padding: 2px 8px; border-radius: 20px; }
+
+    .return {
+      font-size: 2rem;
+      font-weight: 800;
+      margin: 12px 0 6px;
+    }
+    .return.positive { color: #16a34a; }
+    .return.negative { color: #dc2626; }
+
+    .card-details { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; font-size: 0.85rem; }
+    .detail label { color: #888; display: block; }
+    .detail span { font-weight: 600; }
+
+    .chart-section {
+      background: #fff;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+      margin-bottom: 24px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Análise de Ações — 2025</h1>
+  <p>Petrobras (PETR4) · Itaú (ITUB4) · Vale (VALE3) &nbsp;|&nbsp; {{ period.start }} até {{ period.end }}</p>
+</header>
+
+<main>
+  <!-- Cards de métricas -->
+  <div class="cards">
+    {% set palette = {"PETR4.SA": "#009C3B", "ITUB4.SA": "#003087", "VALE3.SA": "#005FAD"} %}
+    {% for m in metrics %}
+    <div class="card" style="--color: {{ palette[m.ticker] }}">
+      <div class="card-header">
+        <h2>{{ m.name }}</h2>
+        <span class="ticker">{{ m.ticker }}</span>
+      </div>
+      <div class="return {% if m.total_return >= 0 %}positive{% else %}negative{% endif %}">
+        {{ "%+.2f"|format(m.total_return) }}%
+      </div>
+      <small>Retorno total no período</small>
+      <div class="card-details">
+        <div class="detail"><label>Preço atual</label><span>R$ {{ "%.2f"|format(m.current) }}</span></div>
+        <div class="detail"><label>Volatilidade</label><span>{{ "%.1f"|format(m.volatility) }}% a.a.</span></div>
+        <div class="detail"><label>Máxima</label><span>R$ {{ "%.2f"|format(m.high) }}</span></div>
+        <div class="detail"><label>Mínima</label><span>R$ {{ "%.2f"|format(m.low) }}</span></div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Gráfico de linha -->
+  <div class="chart-section">
+    <div id="chart-line"></div>
+  </div>
+
+  <!-- Gráfico de barras -->
+  <div class="chart-section">
+    <div id="chart-bar"></div>
+  </div>
+
+  <!-- Retornos mensais -->
+  <div class="chart-section">
+    <div id="chart-monthly"></div>
+  </div>
+</main>
+
+<script>
+  const config = { responsive: true, displayModeBar: false };
+  Plotly.newPlot('chart-line',    {{ charts.line | safe }});
+  Plotly.newPlot('chart-bar',     {{ charts.bar | safe }});
+  Plotly.newPlot('chart-monthly', {{ charts.monthly | safe }});
+</script>
+
+</body>
+</html>
